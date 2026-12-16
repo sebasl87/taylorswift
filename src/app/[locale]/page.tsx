@@ -1,3 +1,4 @@
+import { pageLocale } from "@/i18n/pageLocale";
 import { Metadata } from 'next';
 import TaylorHero from "@/components/TaylorHero";
 import { i18nAlternates } from "@/utils/i18nAlternates";
@@ -21,7 +22,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
-  const { locale } = await params;
+  const locale = await pageLocale(params);
   const meta = locale === "es" ? homeMeta.es : homeMeta.en;
 
   return {
@@ -49,7 +50,7 @@ export default async function HomePage({
 }: {
   params: Promise<{ locale: string }>;
 }) {
-  const { locale } = await params;
+  const locale = await pageLocale(params);
 
   return (
     <>

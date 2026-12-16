@@ -1,12 +1,13 @@
-import { getTranslations, getLocale } from "next-intl/server";
+import { pageLocale } from "@/i18n/pageLocale";
+import { getTranslations } from "next-intl/server";
 import ShowsListPage from "@/components/ShowsListPage";
 import ContainerGradientNoPadding from "@/components/atoms/ContainerGradientNoPadding";
 import { i18nAlternates } from "@/utils/i18nAlternates";
 import { absoluteUrl } from "@/utils/absoluteUrl";
 import type { Metadata } from "next";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocale();
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const locale = await pageLocale(params);
   const t = await getTranslations({ locale, namespace: "shows" });
   const title = `${t("listTitle")} | Taylor Swift`;
   const description = t("listDescription");
@@ -28,7 +29,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function ShowsPage() {
+export default async function ShowsPage({ params }: { params: Promise<{ locale: string }> }) {
+  await pageLocale(params);
   return (
     <ContainerGradientNoPadding>
       <ShowsListPage />

@@ -1,4 +1,4 @@
-import { getLocale } from "next-intl/server";
+import { pageLocale } from "@/i18n/pageLocale";
 import HistoryChapterComponent from "@/components/HistoryChapter";
 import historiaData from "@/constants/historia.json";
 import HistoryNavigation from "@/components/HistoryNavigation";
@@ -51,10 +51,10 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ capitulo: string }>;
+  params: Promise<{ locale: string; capitulo: string }>;
 }) {
   const { capitulo } = await params;
-  const locale = await getLocale();
+  const locale = await pageLocale(params);
 
   const data = historiaData as HistoryData;
   const chapter = findChapterBySlug(data.chapters, capitulo);
@@ -100,10 +100,10 @@ export async function generateMetadata({
 export default async function CapituloPage({
   params,
 }: {
-  params: Promise<{ capitulo: string }>;
+  params: Promise<{ locale: string; capitulo: string }>;
 }) {
   const { capitulo } = await params;
-  const locale = await getLocale();
+  const locale = await pageLocale(params);
 
   const data = historiaData as HistoryData;
   const chapter = findChapterBySlug(data.chapters, capitulo);

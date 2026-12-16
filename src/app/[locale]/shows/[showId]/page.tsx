@@ -1,5 +1,5 @@
+import { pageLocale } from "@/i18n/pageLocale";
 import { notFound } from "next/navigation";
-import { getLocale } from "next-intl/server";
 import ShowDetailPage from "@/components/ShowDetailPage";
 import showsData from "@/constants/shows.json";
 import { Show } from "@/types/show";
@@ -22,10 +22,10 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ showId: string }>;
+  params: Promise<{ locale: string; showId: string }>;
 }): Promise<Metadata> {
   const { showId } = await params;
-  const locale = await getLocale();
+  const locale = await pageLocale(params);
   const show = getShowById(showId);
   if (!show) return {};
 
@@ -60,8 +60,9 @@ export async function generateMetadata({
 export default async function ShowPage({
   params,
 }: {
-  params: Promise<{ showId: string }>;
+  params: Promise<{ locale: string; showId: string }>;
 }) {
+  await pageLocale(params);
   const { showId } = await params;
   const show = getShowById(showId);
 

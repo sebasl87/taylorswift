@@ -6,6 +6,32 @@ const withNextIntl = createNextIntlPlugin();
 const nextConfig: NextConfig = {
   trailingSlash: false,
 
+  // i18n sin middleware: el ruteo de idiomas lo resuelve Vercel en el CDN,
+  // sin correr código por request (antes el middleware de next-intl corría
+  // en cada visita y cada prefetch, y era ~3/4 de la CPU del proyecto).
+  // Inglés va sin prefijo (`localePrefix: "as-needed"`), español en /es.
+  async redirects() {
+    return [
+      // /en/... -> /... (lo mismo que hacía el middleware con as-needed)
+      { source: "/en", destination: "/", permanent: true },
+      { source: "/en/:path*", destination: "/:path*", permanent: true },
+    ];
+  },
+
+  async rewrites() {
+    return {
+      // beforeFiles: antes de que `[locale]` tome "/songs" como locale="songs".
+      beforeFiles: [
+        { source: "/", destination: "/en" },
+        {
+          // Todo lo que no sea /es, /en, API, internals ni archivos con extensión.
+          source: "/:path((?!es(?:/|$)|en(?:/|$)|api(?:/|$)|_next/|_vercel/|.*\\..*).+)",
+          destination: "/en/:path",
+        },
+      ],
+    };
+  },
+
   // Optimización de imágenes
   images: {
     formats: ['image/avif', 'image/webp'],

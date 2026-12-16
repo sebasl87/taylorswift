@@ -1,4 +1,5 @@
-import { getTranslations, getLocale } from "next-intl/server";
+import { pageLocale } from "@/i18n/pageLocale";
+import { getTranslations } from "next-intl/server";
 import VideosPageClient from "./VideosPageClient";
 import videosData from "@/constants/videos.json";
 import type { Video } from "@/types/video";
@@ -64,8 +65,8 @@ function generateStructuredData(locale: string) {
   };
 }
 
-export async function generateMetadata() {
-  const locale = await getLocale();
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const locale = await pageLocale(params);
   const t = await getTranslations({ locale, namespace: "videos" });
 
   const titleByLocale = {
@@ -97,8 +98,8 @@ export async function generateMetadata() {
   };
 }
 
-export default async function VideosPage() {
-  const locale = await getLocale();
+export default async function VideosPage({ params }: { params: Promise<{ locale: string }> }) {
+  const locale = await pageLocale(params);
   const structuredData = generateStructuredData(locale);
 
   return (

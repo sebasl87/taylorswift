@@ -1,11 +1,12 @@
-import { getTranslations, getLocale } from "next-intl/server";
+import { pageLocale } from "@/i18n/pageLocale";
+import { getTranslations } from "next-intl/server";
 import { Metadata } from "next";
 import InterviewsListPage from "@/components/InterviewsListPage";
 import { i18nAlternates } from "@/utils/i18nAlternates";
 import { absoluteUrl } from "@/utils/absoluteUrl";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocale();
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const locale = await pageLocale(params);
   const t = await getTranslations({ locale, namespace: "interviews" });
   return {
     title: `${t("listTitle")} | Taylor Swift`,
@@ -28,6 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function InterviewsPage() {
+export default async function InterviewsPage({ params }: { params: Promise<{ locale: string }> }) {
+  await pageLocale(params);
   return <InterviewsListPage />;
 }

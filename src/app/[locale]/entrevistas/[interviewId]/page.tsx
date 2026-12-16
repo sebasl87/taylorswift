@@ -1,4 +1,4 @@
-import { getLocale } from "next-intl/server";
+import { pageLocale } from "@/i18n/pageLocale";
 import { Metadata } from "next";
 import InterviewDetailPage from "@/components/InterviewDetailPage";
 import interviewsData from "@/constants/interviews.json";
@@ -20,10 +20,10 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ interviewId: string }>;
+  params: Promise<{ locale: string; interviewId: string }>;
 }): Promise<Metadata> {
   const { interviewId } = await params;
-  const locale = await getLocale();
+  const locale = await pageLocale(params);
   const interviews = interviewsData as Interview[];
   const interview = interviews.find(
     (i) => generateInterviewSlug(i.id) === interviewId,
@@ -68,8 +68,9 @@ export async function generateMetadata({
 export default async function InterviewPage({
   params,
 }: {
-  params: Promise<{ interviewId: string }>;
+  params: Promise<{ locale: string; interviewId: string }>;
 }) {
+  await pageLocale(params);
   const { interviewId } = await params;
   const interviews = interviewsData as Interview[];
   const interview = interviews.find(

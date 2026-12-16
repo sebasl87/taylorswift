@@ -1,4 +1,4 @@
-import { getLocale } from "next-intl/server";
+import { pageLocale } from "@/i18n/pageLocale";
 import SongsListPage from "@/components/SongsListPage";
 import ContainerGradientNoPadding from "@/components/atoms/ContainerGradientNoPadding";
 import { i18nAlternates } from "@/utils/i18nAlternates";
@@ -18,8 +18,8 @@ const songsMeta = {
   },
 };
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocale();
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const locale = await pageLocale(params);
   const meta = locale === "es" ? songsMeta.es : songsMeta.en;
   return {
     title: meta.title,
@@ -34,7 +34,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function SongsPage() {
+export default async function SongsPage({ params }: { params: Promise<{ locale: string }> }) {
+  await pageLocale(params);
   return (
     <ContainerGradientNoPadding>
       <SongsListPage />
