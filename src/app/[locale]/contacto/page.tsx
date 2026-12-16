@@ -1,10 +1,11 @@
+import { pageLocale } from "@/i18n/pageLocale";
 import { Metadata } from "next";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import ContactoPageContent from "./ContactoPageContent";
 import { i18nAlternates } from "@/utils/i18nAlternates";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocale();
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const locale = await pageLocale(params);
   const t = await getTranslations({ locale, namespace: "contact" });
 
   const title = t("title");
@@ -22,6 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function ContactPage() {
+export default async function ContactPage({ params }: { params: Promise<{ locale: string }> }) {
+  await pageLocale(params);
   return <ContactoPageContent />;
 }

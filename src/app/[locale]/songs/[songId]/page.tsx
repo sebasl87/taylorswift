@@ -1,5 +1,5 @@
+import { pageLocale } from "@/i18n/pageLocale";
 import { notFound } from "next/navigation";
-import { getLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import SongDetailPage from "@/components/SongDetailPage";
 import { getAllSongs, type Song } from "@/utils/songs";
@@ -30,10 +30,10 @@ function buildDescription(song: Song, locale: string): string {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ songId: string }>;
+  params: Promise<{ locale: string; songId: string }>;
 }): Promise<Metadata> {
   const { songId } = await params;
-  const locale = await getLocale();
+  const locale = await pageLocale(params);
   const songs = getAllSongs();
   const song = songs.find((s) => s.id === songId);
   if (!song) return {};
@@ -112,10 +112,10 @@ function buildSongJsonLd(song: Song, locale: string) {
 export default async function SongPage({
   params,
 }: {
-  params: Promise<{ songId: string }>;
+  params: Promise<{ locale: string; songId: string }>;
 }) {
   const { songId } = await params;
-  const locale = await getLocale();
+  const locale = await pageLocale(params);
   const songs = getAllSongs();
   const song = songs.find((s) => s.id === songId);
 

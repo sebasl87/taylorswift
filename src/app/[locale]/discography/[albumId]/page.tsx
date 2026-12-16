@@ -1,5 +1,5 @@
+import { pageLocale } from "@/i18n/pageLocale";
 import { Metadata } from "next";
-import { getLocale } from "next-intl/server";
 import AlbumDetail from "@/components/AlbumDetail";
 import discographyData from "@/constants/discography.json";
 import liveAlbumsData from "@/constants/liveAlbums.json";
@@ -44,10 +44,10 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ albumId: string }>;
+  params: Promise<{ locale: string; albumId: string }>;
 }): Promise<Metadata> {
   const { albumId } = await params;
-  const locale = await getLocale();
+  const locale = await pageLocale(params);
   const album = getAlbumById(albumId);
   if (!album) return { title: "Album Not Found" };
 
@@ -81,8 +81,9 @@ export async function generateMetadata({
 export default async function AlbumPage({
   params,
 }: {
-  params: Promise<{ albumId: string }>;
+  params: Promise<{ locale: string; albumId: string }>;
 }) {
+  await pageLocale(params);
   const { albumId } = await params;
   const album = getAlbumById(albumId);
 

@@ -1,7 +1,8 @@
+import { pageLocale } from "@/i18n/pageLocale";
 import videosData from "@/constants/videos.json";
 import type { Video } from "@/types/video";
 import type { Metadata } from "next";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Box, Button, Chip, Container, Typography } from "@mui/material";
 import { Link } from "@/i18n/navigation";
@@ -18,7 +19,7 @@ import { absoluteUrl } from "@/utils/absoluteUrl";
 // galería /videos linkea acá; cada página tiene metadata y VideoObject propios.
 
 interface Props {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ locale: string; slug: string }>;
 }
 
 function findVideoBySlug(slug: string): Video | undefined {
@@ -104,7 +105,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const locale = await getLocale();
+  const locale = await pageLocale(params);
   const video = findVideoBySlug(slug);
   if (!video) return { title: "Video not found" };
 
@@ -186,7 +187,7 @@ function buildVideoJsonLd(
 
 export default async function VideoWatchPage({ params }: Props) {
   const { slug } = await params;
-  const locale = await getLocale();
+  const locale = await pageLocale(params);
   const video = findVideoBySlug(slug);
   if (!video) notFound();
 

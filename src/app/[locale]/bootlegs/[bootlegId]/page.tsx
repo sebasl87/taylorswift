@@ -1,4 +1,4 @@
-import { getLocale } from "next-intl/server";
+import { pageLocale } from "@/i18n/pageLocale";
 import { Metadata } from "next";
 import BootlegDetailPage from "@/components/BootlegDetailPage";
 import bootlegsData from "@/constants/bootlegs.json";
@@ -22,10 +22,10 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ bootlegId: string }>;
+  params: Promise<{ locale: string; bootlegId: string }>;
 }): Promise<Metadata> {
   const { bootlegId } = await params;
-  const locale = await getLocale();
+  const locale = await pageLocale(params);
   const bootleg = findBootlegBySlug(bootlegId);
   if (!bootleg) return { title: "Bootleg Not Found" };
 
@@ -57,8 +57,9 @@ export async function generateMetadata({
 export default async function BootlegPage({
   params,
 }: {
-  params: Promise<{ bootlegId: string }>;
+  params: Promise<{ locale: string; bootlegId: string }>;
 }) {
+  await pageLocale(params);
   const { bootlegId } = await params;
   const bootleg = findBootlegBySlug(bootlegId);
 

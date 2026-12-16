@@ -1,10 +1,11 @@
-import { getTranslations, getLocale } from "next-intl/server";
+import { pageLocale } from "@/i18n/pageLocale";
+import { getTranslations } from "next-intl/server";
 import HistoriaClient from "./HistoriaClient";
 import ContainerGradientNoPadding from "@/components/atoms/ContainerGradientNoPadding";
 import { i18nAlternates } from "@/utils/i18nAlternates";
 
-export async function generateMetadata() {
-  const locale = await getLocale();
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const locale = await pageLocale(params);
   const t = await getTranslations({ locale, namespace: "historyPage" });
 
   return {
@@ -27,7 +28,8 @@ export async function generateMetadata() {
   };
 }
 
-export default function HistoriaPage() {
+export default async function HistoriaPage({ params }: { params: Promise<{ locale: string }> }) {
+  await pageLocale(params);
   return (
     <ContainerGradientNoPadding>
       <HistoriaClient />

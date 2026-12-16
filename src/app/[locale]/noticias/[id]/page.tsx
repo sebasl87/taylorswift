@@ -1,4 +1,4 @@
-import { getLocale } from "next-intl/server";
+import { pageLocale } from "@/i18n/pageLocale";
 import { notFound } from "next/navigation";
 import newsData from "@/constants/news.json";
 import { NewsArticle } from "@/types/news";
@@ -26,10 +26,10 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ locale: string; id: string }>;
 }) {
   const { id } = await params;
-  const locale = (await getLocale()) as "es" | "en";
+  const locale = (await pageLocale(params)) as "es" | "en";
 
   const article = await getNewsById(id);
 
@@ -61,11 +61,11 @@ export async function generateMetadata({
 export default async function NoticiaPage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ locale: string; id: string }>;
 }) {
   const { id } = await params;
 
-  const locale = (await getLocale()) as "es" | "en";
+  const locale = (await pageLocale(params)) as "es" | "en";
 
   const article = await getNewsById(id);
 

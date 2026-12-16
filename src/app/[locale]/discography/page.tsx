@@ -1,12 +1,13 @@
-import { getTranslations, getLocale } from "next-intl/server";
+import { pageLocale } from "@/i18n/pageLocale";
+import { getTranslations } from "next-intl/server";
 import { Metadata } from "next";
 import DiscographyClient from "./DiscographyClient";
 import discographyData from "@/constants/discography.json";
 import { Album } from "@/types/album";
 import { i18nAlternates } from "@/utils/i18nAlternates";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocale();
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const locale = await pageLocale(params);
   const t = await getTranslations({ locale, namespace: "discography" });
   return {
     title: `${t("title")} | Taylor Swift`,
@@ -25,7 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function DiscographyPage() {
+export default async function DiscographyPage({ params }: { params: Promise<{ locale: string }> }) {
+  await pageLocale(params);
   const studioAlbums = discographyData as unknown as Album[];
   return <DiscographyClient albums={studioAlbums} />;
 }

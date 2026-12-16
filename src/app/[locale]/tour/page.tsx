@@ -1,4 +1,4 @@
-import { getLocale } from "next-intl/server";
+import { pageLocale } from "@/i18n/pageLocale";
 import TourPageClient from "./TourPageClient";
 import { i18nAlternates } from "@/utils/i18nAlternates";
 import { absoluteUrl } from "@/utils/absoluteUrl";
@@ -17,8 +17,8 @@ const tourMeta = {
   },
 };
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocale();
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const locale = await pageLocale(params);
   const meta = locale === "es" ? tourMeta.es : tourMeta.en;
 
   return {
@@ -34,6 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function TourPage() {
+export default async function TourPage({ params }: { params: Promise<{ locale: string }> }) {
+  await pageLocale(params);
   return <TourPageClient />;
 }
